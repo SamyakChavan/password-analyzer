@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloud Password Strength Analyzer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .weak { background: #ffcccc; color: #cc0000; }
+        .medium { background: #ffffcc; color: #cc8800; }
+        .strong { background: #ccffcc; color: #008800; }
+        .tips {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>☁️ Cloud-Based Password Strength Analyzer</h2>
+        <p>Enter a password - it will be checked by our cloud API</p>
+        
+        <input type="password" id="password" placeholder="Type your password here...">
+        <button onclick="checkPassword()">Check Strength</button>
+        
+        <div id="result" class="result" style="display:none"></div>
+    </div>
+
+    <script>
+        // REPLACE THIS WITH YOUR ACTUAL CLOUD API URL
+        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyv_G1Un0fyHOjip-IE52gvHwuy30S75B8takl3iguFSWSsATNtiR4gI-ZvtoFSNQ1KKg/exec";
+        
+        async function checkPassword() {
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!password) {
+                alert("Please enter a password");
+                return;
+            }
+            
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = "⏳ Checking with cloud API...";
+            resultDiv.className = "result";
+            
+            try {
+                // Call the cloud API using Google Apps Script's JSONP approach
+                const callbackName = "callback" + Date.now();
+                window[callbackName] = function(data) {
+                    displayResult(data);
+                    delete window[callbackName];
+                };
+                
+                const script = document.createElement('script');
+                script.src = `${CLOUD_API_URL}?password=${encodeURIComponent(password)}&callback=${callbackName}`;
+                document.body.appendChild(script);
+                
+            } catch (error) {
+                resultDiv.innerHTML = "❌ Error connecting to cloud API";
+                resultDiv.className = "result weak";
+            }
+        }
+        
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            let strengthClass = "weak";
+            if (data.strength === "Medium 🟡") strengthClass = "medium";
+            if (data.strength === "Strong 🟢") strengthClass = "strong";
+            
+            let tipsHtml = "";
+            if (data.suggestions && data.suggestions.length > 0) {
+                tipsHtml = `<div class="tips"><strong>💡 Suggestions:</strong><ul>`;
+                data.suggestions.forEach(tip => {
+                    tipsHtml += `<li>${tip}</li>`;
+                });
+                tipsHtml += `</ul></div>`;
+            }
+            
+            resultDiv.innerHTML = `
+                <strong>🔐 Strength:</strong> ${data.strength}<br>
+                <strong>📊 Score:</strong> ${data.score}/6
+                ${tipsHtml}
+            `;
+            resultDiv.className = `result ${strengthClass}`;
+        }
+    </script>
+</body>
+</html>
