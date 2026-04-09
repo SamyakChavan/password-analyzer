@@ -1,120 +1,323 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cloud Password Strength Analyzer</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             padding: 20px;
-            background: #f0f2f5;
         }
+
         .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 550px;
+            width: 100%;
+            transition: transform 0.3s ease;
         }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .cloud-badge {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .cloud-badge span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
         input {
             width: 100%;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            margin: 10px 0;
-        }
-        button {
-            background: #007bff;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        .result {
-            margin-top: 20px;
             padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: monospace;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .strength-meter {
+            margin: 20px 0;
+        }
+
+        .meter-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease, background-color 0.3s ease;
             border-radius: 5px;
         }
-        .weak { background: #ffcccc; color: #cc0000; }
-        .medium { background: #ffffcc; color: #cc8800; }
-        .strong { background: #ccffcc; color: #008800; }
-        .tips {
+
+        .strength-text {
             margin-top: 10px;
-            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .suggestions {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .suggestions h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .suggestions ul {
+            margin-left: 20px;
             color: #666;
+        }
+
+        .suggestions li {
+            margin: 5px 0;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .weak { background-color: #dc3545; }
+        .medium { background-color: #ffc107; }
+        .strong { background-color: #28a745; }
+
+        .text-weak { color: #dc3545; }
+        .text-medium { color: #ffc107; }
+        .text-strong { color: #28a745; }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>☁️ Cloud-Based Password Strength Analyzer</h2>
-        <p>Enter a password - it will be checked by our cloud API</p>
-        
-        <input type="password" id="password" placeholder="Type your password here...">
-        <button onclick="checkPassword()">Check Strength</button>
-        
-        <div id="result" class="result" style="display:none"></div>
+        <div class="cloud-badge">
+            <span>☁️ CLOUD-POWERED SECURITY ☁️</span>
+        </div>
+
+        <h1>🔐 Password Strength Analyzer</h1>
+        <div class="subtitle">Cloud-Based • Zero-Knowledge • Real-Time Analysis</div>
+
+        <div class="input-group">
+            <label>Enter Password to Analyze:</label>
+            <input type="password" id="passwordInput" placeholder="Type your password here...">
+        </div>
+
+        <div class="strength-meter">
+            <div class="meter-bar">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+            <div class="strength-text" id="strengthText">
+                <span id="strengthLabel">Enter a password to begin</span>
+            </div>
+        </div>
+
+        <div class="suggestions" id="suggestionsBox">
+            <h4>💡 Password Tips:</h4>
+            <ul id="suggestionsList">
+                <li>Use at least 8 characters</li>
+                <li>Include uppercase and lowercase letters</li>
+                <li>Add numbers and special characters</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>⚡ Zero-Knowledge Architecture • No passwords are ever stored or transmitted</p>
+            <p>☁️ Hosted on GitHub Pages • Cloud-Based Application</p>
+        </div>
     </div>
 
     <script>
-        // REPLACE THIS WITH YOUR ACTUAL CLOUD API URL
-        const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyv_G1Un0fyHOjip-IE52gvHwuy30S75B8takl3iguFSWSsATNtiR4gI-ZvtoFSNQ1KKg/exec";
-        
-        async function checkPassword() {
-            const password = document.getElementById('password').value;
-            const resultDiv = document.getElementById('result');
-            
+        // DOM Elements
+        const passwordInput = document.getElementById('passwordInput');
+        const meterFill = document.getElementById('meterFill');
+        const strengthLabel = document.getElementById('strengthLabel');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        // Password Strength Analysis Function
+        function analyzePassword(password) {
+            let score = 0;
+            let feedback = [];
+            let strengthLevel = '';
+            let strengthColor = '';
+
             if (!password) {
-                alert("Please enter a password");
-                return;
+                return { score: 0, strength: 'No password', color: '', feedback: [] };
             }
-            
-            resultDiv.style.display = "block";
-            resultDiv.innerHTML = "⏳ Checking with cloud API...";
-            resultDiv.className = "result";
-            
-            try {
-                // Call the cloud API using Google Apps Script's JSONP approach
-                const callbackName = "callback" + Date.now();
-                window[callbackName] = function(data) {
-                    displayResult(data);
-                    delete window[callbackName];
-                };
-                
-                const script = document.createElement('script');
-                script.src = `${CLOUD_API_URL}?password=${encodeURIComponent(password)}&callback=${callbackName}`;
-                document.body.appendChild(script);
-                
-            } catch (error) {
-                resultDiv.innerHTML = "❌ Error connecting to cloud API";
-                resultDiv.className = "result weak";
+
+            // Length checks
+            if (password.length >= 8) {
+                score++;
+                feedback.push('✓ Good length (8+ characters)');
+            } else {
+                feedback.push('✗ Use at least 8 characters');
             }
+
+            if (password.length >= 12) {
+                score++;
+                feedback.push('✓ Excellent length (12+ characters)');
+            }
+
+            // Character diversity checks
+            if (/[A-Z]/.test(password)) {
+                score++;
+                feedback.push('✓ Contains uppercase letters');
+            } else {
+                feedback.push('✗ Add uppercase letters (A-Z)');
+            }
+
+            if (/[a-z]/.test(password)) {
+                score++;
+                feedback.push('✓ Contains lowercase letters');
+            } else {
+                feedback.push('✗ Add lowercase letters (a-z)');
+            }
+
+            if (/[0-9]/.test(password)) {
+                score++;
+                feedback.push('✓ Contains numbers');
+            } else {
+                feedback.push('✗ Add numbers (0-9)');
+            }
+
+            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+                score++;
+                feedback.push('✓ Contains special characters');
+            } else {
+                feedback.push('✗ Add special characters (!@#$%^&*)');
+            }
+
+            // Determine strength level
+            if (score <= 2) {
+                strengthLevel = 'Weak 🔴';
+                strengthColor = 'weak';
+            } else if (score <= 4) {
+                strengthLevel = 'Medium 🟡';
+                strengthColor = 'medium';
+            } else {
+                strengthLevel = 'Strong 🟢';
+                strengthColor = 'strong';
+            }
+
+            return {
+                score: score,
+                maxScore: 6,
+                strength: strengthLevel,
+                color: strengthColor,
+                feedback: feedback,
+                percentage: (score / 6) * 100
+            };
         }
-        
-        function displayResult(data) {
-            const resultDiv = document.getElementById('result');
-            let strengthClass = "weak";
-            if (data.strength === "Medium 🟡") strengthClass = "medium";
-            if (data.strength === "Strong 🟢") strengthClass = "strong";
-            
-            let tipsHtml = "";
-            if (data.suggestions && data.suggestions.length > 0) {
-                tipsHtml = `<div class="tips"><strong>💡 Suggestions:</strong><ul>`;
-                data.suggestions.forEach(tip => {
-                    tipsHtml += `<li>${tip}</li>`;
+
+        // Update UI with analysis results
+        function updateUI() {
+            const password = passwordInput.value;
+            const result = analyzePassword(password);
+
+            // Update meter fill
+            meterFill.style.width = `${result.percentage}%`;
+            meterFill.className = `meter-fill ${result.color}`;
+
+            // Update strength text
+            strengthLabel.innerHTML = result.strength;
+            strengthLabel.className = `text-${result.color}`;
+
+            // Update suggestions
+            if (password === '') {
+                suggestionsList.innerHTML = `
+                    <li>Use at least 8 characters</li>
+                    <li>Include uppercase and lowercase letters</li>
+                    <li>Add numbers and special characters</li>
+                `;
+            } else {
+                let suggestionsHtml = '';
+                result.feedback.forEach(item => {
+                    suggestionsHtml += `<li>${item}</li>`;
                 });
-                tipsHtml += `</ul></div>`;
+                suggestionsList.innerHTML = suggestionsHtml;
             }
-            
-            resultDiv.innerHTML = `
-                <strong>🔐 Strength:</strong> ${data.strength}<br>
-                <strong>📊 Score:</strong> ${data.score}/6
-                ${tipsHtml}
-            `;
-            resultDiv.className = `result ${strengthClass}`;
         }
+
+        // Event Listeners
+        passwordInput.addEventListener('input', updateUI);
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            updateUI();
+        });
     </script>
 </body>
 </html>
